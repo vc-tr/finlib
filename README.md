@@ -199,6 +199,10 @@ Three ML strategies share the same backtester and **leak-free walk-forward** har
 
 Anti-lookahead is **tested, not assumed**: perturbing future prices must leave every earlier signal bit-for-bit identical. See [`forecast/docs/ML_MODELS.md`](forecast/docs/ML_MODELS.md).
 
+### Serving (FastAPI + Docker)
+
+The trained model ships as an HTTP service — `GET /health`, `GET /model`, `POST /predict` (recent prices → `{signal, prob_up}`) — containerized with a `Dockerfile`. It's torch-free (small image) and bakes a default model so the container starts with no network. CI builds the image and probes the live endpoints. See [`forecast/docs/SERVING.md`](forecast/docs/SERVING.md).
+
 ### Cross-Sectional Factors
 
 Three factor definitions with ensemble methods:
@@ -299,6 +303,7 @@ statsmodels>=0.14  scikit-learn>=1.3  yfinance>=0.2
 matplotlib>=3.7    seaborn>=0.12     pytest>=7.0
 ```
 Optional (for the `ml_lstm` deep-learning strategy): `torch>=2.0` — see [`forecast/requirements-ml.txt`](forecast/requirements-ml.txt).
+Optional (for the FastAPI serving API): `fastapi`, `uvicorn`, `joblib` — see [`forecast/requirements-serve.txt`](forecast/requirements-serve.txt).
 
 ---
 
@@ -312,7 +317,7 @@ cd engine/build && ctest --output-on-failure
 cd forecast && pytest tests/ -v
 ```
 
-Both suites run in CI on every push via [`.github/workflows/ci.yml`](.github/workflows/ci.yml) (engine build + ctest; forecast lint + tests; a PyTorch-enabled ML job; offline smoke tests).
+Both suites run in CI on every push via [`.github/workflows/ci.yml`](.github/workflows/ci.yml) — five jobs: engine build + ctest; forecast lint + tests; a PyTorch ML job; a FastAPI serving job; and a Docker image build that boots the container and probes its endpoints.
 
 Tests cover: analytical accuracy, put-call parity, MC convergence, model limiting cases (Heston → BS as ξ→0), Greek consistency across three methods, risk metric properties, yield curve roundtripping, strategy signal correctness, backtest anti-lookahead verification, and **ML leak-free walk-forward checks** (perturbing the future must not change past signals).
 

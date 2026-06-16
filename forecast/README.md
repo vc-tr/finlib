@@ -92,6 +92,7 @@ Data (Yahoo) → Strategy / Factors → Execution (fees/slippage) → Backtester
 | `src/ops/` | Daily portfolio generation, monitoring/alerts |
 | `src/pipeline/` | Yahoo data fetcher, preprocessing |
 | `src/reporting/` | HTML tearsheet + PNG charts |
+| `src/serving/` | FastAPI prediction service (train, persist, serve the model) |
 | `src/strategies/` | Strategy library (stats, retail, academic, econophysics, ml) |
 | `src/utils/` | CLI parsers, I/O, RunLock, JSON serialization |
 
@@ -104,6 +105,7 @@ Data (Yahoo) → Strategy / Factors → Execution (fees/slippage) → Backtester
 | `run_demo.py` | Single-symbol demo: data → strategy → backtest → tearsheet |
 | `run_strategy.py` | Run any registered strategy (or a whole category) by name |
 | `run_ml_demo.py` | Walk-forward ML strategy vs buy-and-hold (sklearn / PyTorch) |
+| `train_model.py` | Train + persist a model artifact for the serving API |
 | `walkforward_demo.py` | Rolling OOS validation |
 | `backtest_factors.py` | Cross-sectional factor backtest |
 | `replay_trade.py` | Event-driven paper trading |
@@ -131,6 +133,28 @@ python scripts/replay_trade.py --strategy factors --universe liquid_etfs --facto
 # Combo factors with auto_robust ensemble
 python scripts/replay_trade.py --strategy factors --factor combo --combo "momentum_12_1,reversal_5d,lowvol_20d" --combo-method auto_robust --rebalance M
 ```
+
+---
+
+## Model Serving (FastAPI + Docker)
+
+Ship the trained model as an HTTP service — `GET /health`, `GET /model`, `POST /predict`:
+
+```bash
+pip install -r requirements.txt -r requirements-serve.txt
+
+# Run locally (trains a default model at startup; or set MODEL_PATH to an artifact)
+uvicorn src.serving.app:app
+
+# Or containerized
+docker build -t finlib-serve .
+docker run --rm -p 8000:8000 finlib-serve
+curl localhost:8000/health
+curl -X POST localhost:8000/predict -H 'Content-Type: application/json' \
+  -d "{\"prices\": [$(python -c 'import numpy as np;print(",".join(map(str,100+np.cumsum(np.random.default_rng(0).normal(0,1,120)))))')]}"
+```
+
+See [`docs/SERVING.md`](docs/SERVING.md) for the full contract and design notes.
 
 ---
 

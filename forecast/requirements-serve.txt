@@ -1,0 +1,7 @@
+# Serving extras for the FastAPI prediction service (src/serving, scripts/train_model.py).
+# numpy / pandas / scikit-learn come from requirements.txt. Install with:
+#   pip install -r requirements.txt -r requirements-serve.txt
+fastapi>=0.110
+uvicorn[standard]>=0.29
+pydantic>=2.0
+joblib>=1.3
