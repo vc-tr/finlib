@@ -1,0 +1,19 @@
+# Keep the build context (and image) small and reproducible.
+tests/
+docs/
+configs/
+.github/
+__pycache__/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+.flake8
+.envrc
+output/
+runs/
+mlruns/
+figures/
+data/
+*.joblib
+*.md
+requirements-ml.txt
