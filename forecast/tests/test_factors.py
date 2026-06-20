@@ -224,6 +224,21 @@ def test_beta_neutral_reduces_absolute_beta() -> None:
     assert (beta_after.abs() < beta_before.abs() + 0.01).all()
 
 
+def test_beta_neutral_demean_zeros_portfolio_beta() -> None:
+    """The demean method projects out beta, driving portfolio beta to ~0."""
+    n = 50
+    idx = pd.date_range("2020-01-01", periods=n, freq="B")
+    weights = pd.DataFrame(0.0, index=idx, columns=["A", "B"])
+    weights.loc[:, "A"] = 0.7
+    weights.loc[:, "B"] = 0.3
+    betas = pd.DataFrame(0.0, index=idx, columns=["A", "B"])
+    betas["A"] = 1.2
+    betas["B"] = 0.6
+    w_adj, beta_before, beta_after = apply_beta_neutral(weights, betas, method="demean")
+    assert (beta_before.abs() > 1e-6).all()
+    assert beta_after.abs().max() < 1e-9
+
+
 def test_rebalance_dates_monthly() -> None:
     """Monthly rebalance produces dates only at month boundaries."""
     idx = pd.date_range("2020-01-01", periods=100, freq="B")
