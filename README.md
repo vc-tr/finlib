@@ -77,7 +77,7 @@ Configurable grid: up to 200 spot points × 1000 time steps. Extracts price, del
 
 ### Risk Analytics
 
-- **VaR**: Historical percentile and parametric (Gaussian)
+- **VaR**: Historical percentile, parametric (Gaussian), and Cornish-Fisher (skew/kurtosis-adjusted)
 - **CVaR / Expected Shortfall**: Coherent tail risk measure
 - **Stress testing**: Spot shocks, vol shocks, rate shocks across predefined scenarios
 - **Portfolio aggregation**: Total value and Greek aggregation across positions
