@@ -1,6 +1,9 @@
 # finlib
 
 [![CI](https://github.com/vc-tr/finlib/actions/workflows/ci.yml/badge.svg)](https://github.com/vc-tr/finlib/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+![C++20](https://img.shields.io/badge/C%2B%2B-20-blue)
+![Python](https://img.shields.io/badge/python-3.10%2B-blue)
 
 A quantitative finance monorepo combining a **zero-dependency C++ pricing engine** with a **Python research and backtesting platform**. The engine handles derivatives pricing, Greeks, risk analytics, and PDE solvers from scratch. The forecast platform provides strategy research, cross-sectional factor models, walk-forward validation, and paper trading — all with strict anti-lookahead guarantees.
 
@@ -364,3 +367,7 @@ Tests cover: analytical accuracy, put-call parity, MC convergence, model limitin
     └── requirements.txt
 
 ```
+
+## License
+
+Released under the [MIT License](LICENSE).
