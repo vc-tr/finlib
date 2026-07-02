@@ -5,6 +5,7 @@
 #include "qe/risk/portfolio.hpp"
 #include "qe/risk/stress.hpp"
 #include "qe/math/random.hpp"
+#include "qe/math/statistics.hpp"
 
 using namespace qe;
 using Catch::Matchers::WithinAbs;
@@ -62,6 +63,34 @@ TEST_CASE("Parametric CVaR > parametric VaR", "[risk][cvar]") {
     Real var = parametric_var(0.0, 1.0, 0.95);
     Real cvar = parametric_cvar(0.0, 1.0, 0.95);
     REQUIRE(cvar > var);
+}
+
+TEST_CASE("Cornish-Fisher VaR reduces to parametric without skew/kurtosis", "[risk][var][cornish-fisher]") {
+    // Zero skewness and zero excess kurtosis must recover the Gaussian VaR.
+    Real cf = cornish_fisher_var(0.0, 1.0, 0.0, 0.0, 0.95);
+    Real gaussian = parametric_var(0.0, 1.0, 0.95);
+    REQUIRE_THAT(cf, WithinAbs(gaussian, 1e-9));
+}
+
+TEST_CASE("Negative skew fattens the left tail and raises VaR", "[risk][var][cornish-fisher]") {
+    Real gaussian = parametric_var(0.0, 1.0, 0.95);
+    Real cf_neg_skew = cornish_fisher_var(0.0, 1.0, -1.0, 0.0, 0.95);
+    REQUIRE(cf_neg_skew > gaussian);
+}
+
+TEST_CASE("Excess kurtosis raises deep-tail VaR", "[risk][var][cornish-fisher]") {
+    // At 99% the kurtosis correction dominates and increases the loss estimate.
+    Real gaussian = parametric_var(0.0, 1.0, 0.99);
+    Real cf_fat = cornish_fisher_var(0.0, 1.0, 0.0, 3.0, 0.99);
+    REQUIRE(cf_fat > gaussian);
+}
+
+TEST_CASE("Cornish-Fisher sample overload matches explicit moments", "[risk][var][cornish-fisher]") {
+    Vec returns = {0.01, 0.02, -0.01, 0.015, -0.03, 0.005, -0.08, 0.012, 0.008, -0.02};
+    DescriptiveStats s = describe(returns);
+    Real from_sample = cornish_fisher_var(returns, 0.95);
+    Real from_moments = cornish_fisher_var(s.mean, s.std_dev, s.skewness, s.kurtosis, 0.95);
+    REQUIRE_THAT(from_sample, WithinAbs(from_moments, 1e-12));
 }
 
 // ============================================================================
