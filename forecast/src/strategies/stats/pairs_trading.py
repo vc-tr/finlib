@@ -49,10 +49,17 @@ class PairsTradingStrategy(Strategy):
 
     def generate_signals(self, prices: pd.Series) -> pd.Series:
         """
-        Single-asset interface stub. Use generate_pair_signals() for actual trading.
-        Returns zeros — this strategy requires two price series.
+        Not supported: pairs trading needs two assets.
+
+        This strategy trades the spread between two cointegrated series, so the
+        single-asset ``Strategy`` interface does not apply. Call
+        ``generate_pair_signals(price_a, price_b)`` instead.
         """
-        return pd.Series(0.0, index=prices.index)
+        raise NotImplementedError(
+            "PairsTradingStrategy requires two price series; call "
+            "generate_pair_signals(price_a, price_b) instead of the "
+            "single-asset generate_signals() interface."
+        )
 
     def find_hedge_ratio(self, y: pd.Series, x: pd.Series) -> float:
         """OLS hedge ratio: y = alpha + beta*x => beta is hedge ratio."""
