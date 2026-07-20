@@ -81,7 +81,7 @@ def apply_beta_neutral(
     Neutralize portfolio beta.
 
     Option A (hedge): Add w_market = -beta_p to weights. Returns (weights, beta_before, beta_after).
-    Option B (demean): Project out beta vector (not implemented; use hedge).
+    Option B (demean): Project the weights onto the beta-orthogonal subspace (zero portfolio beta, no hedge instrument).
 
     Returns:
         (weights with hedge, portfolio_beta_before, portfolio_beta_after)
@@ -102,6 +102,14 @@ def apply_beta_neutral(
         w[market_symbol] = w[market_symbol].add(hedge, fill_value=0)
         beta_after = beta_p + hedge
         return w, beta_p, beta_after
+    if method == "demean":
+        # Project out the beta vector per rebalance date:
+        # w_new = w - (w·b / b·b) * b  =>  w_new·b = 0 (zero portfolio beta).
+        bb = (b * b).sum(axis=1)
+        coef = (beta_p / bb.mask(bb == 0.0)).fillna(0.0)
+        w_demeaned = w.sub(b.mul(coef, axis=0), fill_value=0.0)
+        beta_after = (w_demeaned * b).sum(axis=1)
+        return w_demeaned, beta_p, beta_after
     raise ValueError(f"Unknown method: {method}")
 
 
